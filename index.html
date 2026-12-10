@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boleta de Calificaciones - SGEI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #56be5f;
+      background-image: linear-gradient(180deg, #5cc465 0%, #4cb355 100%);
+      min-height: 100vh;
+      color: #222;
+      padding: 20px;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .toolbar {
+      max-width: 1150px;
+      margin: 0 auto 16px auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background-color: #28d13b;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-secondary {
+      background-color: #3c4248;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-outline {
+      background-color: #77d17e;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+      background: #77d17e;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    /* Encabezado superior estilo SGEI */
+    .sgei-header {
+      background-color: #4a5056;
+      color: #ffffff;
+      padding: 14px 20px;
+      border-bottom: 4px solid #636970;
+    }
+
+    .sgei-header h1 {
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    .student-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding: 14px 20px;
+      background-color: rgba(255, 255, 255, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 13px;
+      color: #ffffff;
+    }
+
+    .student-info span strong {
+      color: #ffffff;
+    }
+
+    .editable-text {
+      cursor: pointer;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    .editable-text:hover {
+      border-bottom-color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      padding: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      background-color: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    thead th {
+      background-color: #4a5056;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 12px 10px;
+      border-right: 1px solid #5c636a;
+      vertical-align: middle;
+      line-height: 1.3;
+    }
+
+    thead th:first-child {
+      text-align: left;
+      padding-left: 18px;
+    }
+
+    thead th:last-child {
+      border-right: none;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #e9ecef;
+      background-color: #ffffff;
+    }
+
+    tbody tr:hover {
+      background-color: #f4fbf5;
+    }
+
+    tbody td {
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 13px;
+      color: #333;
+      border-right: 1px solid #f1f3f5;
+      vertical-align: middle;
+    }
+
+    tbody td:first-child {
+      text-align: left;
+      padding-left: 18px;
+      font-weight: 500;
+      color: #212529;
+    }
+
+    tbody td:last-child {
+      border-right: none;
+      color: #555;
+    }
+
+    tbody td .editable-text {
+      color: inherit;
+      border-bottom-color: transparent;
+    }
+
+    tbody td .editable-text:hover {
+      border-bottom-color: #888;
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    .pill {
+      display: inline-block;
+      min-width: 64px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
+
+    .pill:hover {
+      transform: scale(1.04);
+    }
+
+    .pill-green {
+      background-color: #28d13b;
+      color: #ffffff;
+    }
+
+    .pill-red {
+      background-color: #e53935;
+      color: #ffffff;
+    }
+
+    .pill-gray {
+      background-color: #e9ecef;
+      color: #6c757d;
+    }
+
+    .pill-input {
+      width: 64px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      border: 2px solid #28d13b;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    body.capture-mode .toolbar {
+      display: none;
+    }
+
+    .exit-capture {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      z-index: 999;
+    }
+
+    body.capture-mode .exit-capture {
+      display: block;
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+
+      body {
+        background-color: #56be5f !important;
+        background-image: linear-gradient(180deg, #5cc465 0%, #4cb355 100%) !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .toolbar,
+      .exit-capture {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        box-shadow: none !important;
+        background: #77d17e !important;
+      }
+
+      .table-wrapper {
+        overflow: visible !important;
+        padding: 12px !important;
+      }
+
+      table {
+        min-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button class="btn btn-secondary" type="button" onclick="randomizarNotas()">Randomizar 9.3–10</button>
+    <button class="btn btn-outline" type="button" onclick="imprimirBoleta()">Imprimir / PDF</button>
+    <button class="btn btn-primary" type="button" onclick="toggleCaptureMode()">Modo Captura Limpia</button>
+  </div>
+
+  <button class="exit-capture" type="button" onclick="toggleCaptureMode()">Salir de modo captura</button>
+
+  <div class="container">
+    <div class="sgei-header">
+      <h1>Calificaciones por unidad</h1>
+    </div>
+
+    <div class="student-info">
+      <span><strong>Alumno:</strong> <span class="editable-text" contenteditable="true">Emiliano Martínez Tule</span></span>
+      <span><strong>Matrícula:</strong> <span class="editable-text" contenteditable="true">2026311040</span></span>
+      <span><strong>Programa:</strong> <span class="editable-text" contenteditable="true">Ingeniería en Tecnologías de la Información</span></span>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="boleta-table">
+        <thead>
+          <tr>
+            <th>Asignatura</th>
+            <th>Grupo</th>
+            <th>% Uni.<br>Rep</th>
+            <th>Unidad<br>1</th>
+            <th>Unidad<br>2</th>
+            <th>Unidad<br>3</th>
+            <th>Unidad<br>4</th>
+            <th>Final<br>Unidad</th>
+            <th>Observaciones</th>
+          </tr>
+        </thead>
+        <tbody id="boleta-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const materias = [
+      {
+        nombre: "Fundamentos matemáticos",
+        grupo: "ITI1VD",
+        uniRep: "100%",
+        unidades: [9.6, 9.8, 9.5, 9.8],
+        activas: 4,
+        observaciones: "Ninguna"
+      },
+      {
+        nombre: "Inglés",
+        grupo: "ITI1VD",
+        uniRep: "100%",
+        unidades: [9.6, 9.8, null, null],
+        activas: 2,
+        observaciones: "Ninguna"
+      },
+      {
+        nombre: "Física",
+        grupo: "ITI1VD",
+        uniRep: "100%",
+        unidades: [7, 8.2, 9.5, 9.6],
+        activas: 4,
+        observaciones: "Ninguna"
+      },
+      {
+        nombre: "Desarrollo humano",
+        grupo: "ITI1VD",
+        uniRep: "100%",
+        unidades: [9.8, 9.6, 9.9, 9.6],
+        activas: 4,
+        observaciones: "Ninguna"
+      },
+      {
+        nombre: "Habilidades Digitales",
+        grupo: "ITI1VD",
+        uniRep: "100%",
+        unidades: [9.5, 9.7, 9.4, 9.9],
+        activas: 4,
+        observaciones: "Ninguna"
+      },
+      {
+        nombre: "Fundamentos de Redes",
+        grupo: "ITI1VD",
+        uniRep: "100%",
+        unidades: [9.7, 9.5, 9.8, 9.7],
+        activas: 4,
+        observaciones: "Ninguna"
+      },
+      {
+        nombre: "Programación",
+        grupo: "ITI1VD",
+        uniRep: "100%",
+        unidades: [9.9, 9.7, 9.8, 9.7],
+        activas: 4,
+        observaciones: "Ninguna"
+      }
+    ];
+
+    function formatearNumero(num) {
+      if (num === null || num === undefined || num === "") return "--";
+      return Number.isInteger(num) ? String(num) : num.toFixed(1);
+    }
+
+    function calcularFinal(materia) {
+      let suma = 0;
+      let count = 0;
+      for (let i = 0; i < materia.activas; i++) {
+        const val = materia.unidades[i];
+        if (val !== null && !isNaN(val)) {
+          suma += Number(val);
+          count++;
+        }
+      }
+      if (count === 0) return "--";
+      const promedio = suma / materia.activas;
+      return promedio.toFixed(1);
+    }
+
+    function renderTabla() {
+      const tbody = document.getElementById("boleta-body");
+      tbody.innerHTML = "";
+
+      materias.forEach((mat, mIdx) => {
+        const tr = document.createElement("tr");
+
+        const tdNombre = document.createElement("td");
+        tdNombre.innerHTML = `<span class="editable-text" contenteditable="true">${mat.nombre}</span>`;
+        tr.appendChild(tdNombre);
+
+        const tdGrupo = document.createElement("td");
+        tdGrupo.innerHTML = `<span class="editable-text" contenteditable="true">${mat.grupo}</span>`;
+        tr.appendChild(tdGrupo);
+
+        const tdRep = document.createElement("td");
+        const pillRep = document.createElement("span");
+        pillRep.className = "pill pill-green";
+        pillRep.textContent = mat.uniRep;
+        pillRep.onclick = () => editarTextoPill(pillRep, (nuevoVal) => {
+          mat.uniRep = nuevoVal || "100%";
+          renderTabla();
+        });
+        tdRep.appendChild(pillRep);
+        tr.appendChild(tdRep);
+
+        for (let uIdx = 0; uIdx < 4; uIdx++) {
+          const tdU = document.createElement("td");
+          const val = mat.unidades[uIdx];
+          const pill = document.createElement("span");
+
+          if (val === null) {
+            pill.className = "pill pill-gray";
+            pill.textContent = "--";
+          } else {
+            pill.className = val < 7 ? "pill pill-red" : "pill pill-green";
+            pill.textContent = formatearNumero(val);
+          }
+
+          pill.onclick = () => editarNota(pill, mIdx, uIdx);
+          tdU.appendChild(pill);
+          tr.appendChild(tdU);
+        }
+
+        const tdFinal = document.createElement("td");
+        const finalVal = calcularFinal(mat);
+        const pillFinal = document.createElement("span");
+        if (finalVal === "--") {
+          pillFinal.className = "pill pill-gray";
+        } else {
+          pillFinal.className = parseFloat(finalVal) < 7 ? "pill pill-red" : "pill pill-green";
+        }
+        pillFinal.textContent = finalVal;
+        tdFinal.appendChild(pillFinal);
+        tr.appendChild(tdFinal);
+
+        const tdObs = document.createElement("td");
+        tdObs.innerHTML = `<span class="editable-text" contenteditable="true">${mat.observaciones}</span>`;
+        tr.appendChild(tdObs);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editarNota(pillEl, mIdx, uIdx) {
+      const actual = materias[mIdx].unidades[uIdx];
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "pill-input";
+      input.value = actual !== null ? actual : "";
+
+      const guardar = () => {
+        const raw = input.value.trim();
+        if (raw === "" || raw === "--") {
+          materias[mIdx].unidades[uIdx] = null;
+        } else {
+          const num = parseFloat(raw);
+          if (!isNaN(num) && num >= 0 && num <= 10) {
+            materias[mIdx].unidades[uIdx] = Math.round(num * 10) / 10;
+          }
+        }
+        renderTabla();
+      };
+
+      input.onblur = guardar;
+      input.onkeydown = (e) => {
+        if (e.key === "Enter") guardar();
+        if (e.key === "Escape") renderTabla();
+      };
+
+      pillEl.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    function editarTextoPill(pillEl, callback) {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "pill-input";
+      input.value = pillEl.textContent;
+
+      const guardar = () => callback(input.value.trim());
+
+      input.onblur = guardar;
+      input.onkeydown = (e) => {
+        if (e.key === "Enter") guardar();
+        if (e.key === "Escape") renderTabla();
+      };
+
+      pillEl.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    function notaAleatoria() {
+      const val = 9.3 + Math.random() * 0.7;
+      return Math.round(val * 10) / 10;
+    }
+
+    function randomizarNotas() {
+      materias.forEach((mat) => {
+        for (let i = 0; i < 4; i++) {
+          if (mat.nombre === "Inglés" && i >= 2) {
+            mat.unidades[i] = null;
+          } else if (mat.nombre === "Física" && i === 0) {
+            mat.unidades[i] = 7;
+          } else if (mat.nombre === "Física" && i === 1) {
+            mat.unidades[i] = 8.2;
+          } else {
+            mat.unidades[i] = notaAleatoria();
+          }
+        }
+      });
+      renderTabla();
+    }
+
+    function toggleCaptureMode() {
+      document.body.classList.toggle("capture-mode");
+    }
+
+    function imprimirBoleta() {
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      setTimeout(() => {
+        window.print();
+      }, 60);
+    }
+
+    renderTabla();
+  </script>
+</body>
+</html>
